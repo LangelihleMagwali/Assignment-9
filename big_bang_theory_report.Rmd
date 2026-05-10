@@ -23,9 +23,9 @@ library(scales)
 
 ## About the Show
 
-*The Big Bang Theory* is an American television sitcom created by **Chuck Lorre** and **Bill Prady** for *CBS*. It aired from **September 24, 2007** to **May 16, 2019**, running for **12 seasons** and **279 episodes**.
+*The Big Bang Theory* is an American television sitcom created by **Chuck Lorre** and **Bill Prady** for *CBS*. It aired from **September 24, 2007** to **May 16, 2019**, running for **12 seasons**.
 
-The show centres on a group of scientists living in Pasadena, California: experimental physicist **Leonard Hofstadter** (Johnny Galecki) and theoretical physicist **Sheldon Cooper** (Jim Parsons), who share an apartment; their neighbour **Penny** (Kaley Cuoco), an aspiring actress; and their friends, aerospace engineer **Howard Wolowitz** (Simon Helberg) and astrophysicist **Raj Koothrappali** (Kunal Nayyar). Over time, neurobiologist **Amy Farrah Fowler** (Mayim Bialik) and microbiologist **Bernadette Rostenkowski** (Melissa Rauch) joined the core cast.
+The show centres on a group of scientists living in Pasadena, California: experimental physicist **Leonard Hofstadter** (Johnny Galecki) and theoretical physicist **Sheldon Cooper** (Jim Parsons).
 
 The series was filmed in front of a live studio audience and produced by *Chuck Lorre Productions* in association with *Warner Bros. Television*.
 
@@ -49,7 +49,7 @@ knitr::include_graphics("bbt_logo.png")
 ## Viewership Data
 
 ```{r data}
-bbт <- data.frame(
+bbt <- data.frame(
   Season = 1:12,
   Episodes = c(17, 23, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24),
   Viewers_M = c(8.31, 10.03, 14.22, 13.21, 15.82, 18.68, 19.96, 19.05, 20.36, 18.99, 18.63, 17.31),
@@ -62,7 +62,7 @@ bbт <- data.frame(
 ### Season Summary Table
 
 ```{r table}
-display_table <- bbт %>%
+display_table <- bbt %>%
   select(Season, Episodes, Viewers_M, Rating_1849, Rank) %>%
   rename(
     `Avg. Viewers (M)` = Viewers_M,
@@ -80,13 +80,13 @@ knitr::kable(
 ### Key Statistics
 
 ```{r stats}
-peak_season   <- bbт$Season[which.max(bbт$Viewers_M)]
-peak_viewers  <- max(bbт$Viewers_M)
-min_viewers   <- min(bbт$Viewers_M)
-min_season    <- bbт$Season[which.min(bbт$Viewers_M)]
-avg_viewers   <- round(mean(bbт$Viewers_M), 2)
-total_growth  <- round(bbт$Viewers_M[12] - bbт$Viewers_M[1], 2)
-s1_to_s3      <- round(bbт$Viewers_M[3] - bbт$Viewers_M[1], 2)
+peak_season   <- bbt$Season[which.max(bbt$Viewers_M)]
+peak_viewers  <- max(bbt$Viewers_M)
+min_viewers   <- min(bbt$Viewers_M)
+min_season    <- bbt$Season[which.min(bbt$Viewers_M)]
+avg_viewers   <- round(mean(bbt$Viewers_M), 2)
+total_growth  <- round(bbt$Viewers_M[12] - bbt$Viewers_M[1], 2)
+s1_to_s3      <- round(bbt$Viewers_M[3] - bbt$Viewers_M[1], 2)
 ```
 
 | Statistic | Value |
@@ -101,7 +101,7 @@ s1_to_s3      <- round(bbт$Viewers_M[3] - bbт$Viewers_M[1], 2)
 ## Viewership Over Time
 
 ```{r viewership-plot, fig.width=9, fig.height=5, fig.cap="Average US viewership per season (in millions)"}
-ggplot(bbт, aes(x = Season, y = Viewers_M)) +
+ggplot(bbt, aes(x = Season, y = Viewers_M)) +
   geom_area(fill = "#4e79a7", alpha = 0.25) +
   geom_line(colour = "#4e79a7", linewidth = 1.2) +
   geom_point(colour = "#4e79a7", size = 3.5, shape = 21,
@@ -131,14 +131,14 @@ ggplot(bbт, aes(x = Season, y = Viewers_M)) +
 ## Season-to-Season Change in Viewership
 
 ```{r delta-plot, fig.width=9, fig.height=5, fig.cap="Season-to-season change in average viewership (millions)"}
-bbт_delta <- bbт %>%
+bbt_delta <- bbt %>%
   mutate(
     Delta = Viewers_M - lag(Viewers_M),
     Direction = ifelse(Delta >= 0, "Increase", "Decrease")
   ) %>%
   filter(!is.na(Delta))
 
-ggplot(bbт_delta, aes(x = Season, y = Delta, fill = Direction)) +
+ggplot(bbt_delta, aes(x = Season, y = Delta, fill = Direction)) +
   geom_col(width = 0.6, colour = "white") +
   geom_hline(yintercept = 0, linewidth = 0.6, colour = "grey40") +
   geom_text(aes(label = sprintf("%+.2fM", Delta),
@@ -170,15 +170,15 @@ ggplot(bbт_delta, aes(x = Season, y = Delta, fill = Direction)) +
 
 ## Discussion
 
-*The Big Bang Theory* started modestly Season 1 averaged just **`r bbт$Viewers_M[1]`M** viewers and ranked **68th** overall. The show's trajectory changed dramatically from Season 2 onward.
+*The Big Bang Theory* started modestly Season 1 averaged just **`r bbt$Viewers_M[1]`M** viewers and ranked **68th** overall. The show's trajectory changed dramatically from Season 2 onward.
 
-The biggest single-season jump came between **Seasons 2 and 3**, when viewership rose by **`r s1_to_s3 - round(bbт$Viewers_M[2] - bbт$Viewers_M[1], 2)`M** — coinciding with CBS moving the show to a new time slot and the series gaining wider syndication on TBS. By **Season 6**, viewership had climbed to **`r bbт$Viewers_M[6]`M**, an increase of **`r round(bbт$Viewers_M[6] - bbт$Viewers_M[1], 2)`M** compared to Season 1.
+The biggest single-season jump came between **Seasons 2 and 3**, when viewership rose by **`r s1_to_s3 - round(bbt$Viewers_M[2] - bbt$Viewers_M[1], 2)`M** — coinciding with CBS moving the show to Thursday nights, its new prime-time slot.
 
-The show peaked in **Season 9** at **`r peak_viewers`M** average viewers, the only season to crack the 20M mark. Seasons 6 through 11 all ranked within the **top 3** programmes on US television — and Season 11 reached **#1**, a remarkable achievement for a sitcom in the streaming era.
+The show peaked in **Season 9** at **`r peak_viewers`M** average viewers, the only season to crack the 20M mark. Seasons 6 through 11 all ranked within the **top 3** programmes on US television.
 
-The final two seasons saw a gradual decline: viewership fell by **`r round(bbт$Viewers_M[11] - bbт$Viewers_M[12], 2)`M** between Seasons 11 and 12, and by **`r round(peak_viewers - bbт$Viewers_M[12], 2)`M** from the peak (Season 9) to the finale season. This is consistent with many long-running broadcast comedies, where audience fatigue and the rise of streaming alternatives erode linear TV numbers in the final years.
+The final two seasons saw a gradual decline: viewership fell by **`r round(bbt$Viewers_M[11] - bbt$Viewers_M[12], 2)`M** between Seasons 11 and 12, and by **`r round(peak_viewers - bbt$Viewers_M[12], 2)`M** from the series' peak to its finale.
 
-Overall, *The Big Bang Theory* grew its audience by **`r round(bbт$Viewers_M[7] - bbт$Viewers_M[1], 2)`M** between Season 1 and its strongest mid-run period (Season 7), cementing it as one of the most-watched scripted comedies of the 2010s.
+Overall, *The Big Bang Theory* grew its audience by **`r round(bbt$Viewers_M[7] - bbt$Viewers_M[1], 2)`M** between Season 1 and its strongest mid-run period (Season 7), cementing it as one of the most successful sitcoms in television history.
 
 ---
 
