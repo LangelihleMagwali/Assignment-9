@@ -1,0 +1,185 @@
+---
+title: "The Big Bang Theory — Viewership Analysis"
+author: "Langelihle Magwali 472619"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    number_sections: false
+    fig_caption: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(scales)
+```
+
+---
+
+## About the Show
+
+*The Big Bang Theory* is an American television sitcom created by **Chuck Lorre** and **Bill Prady** for *CBS*. It aired from **September 24, 2007** to **May 16, 2019**, running for **12 seasons** and **279 episodes**.
+
+The show centres on a group of scientists living in Pasadena, California: experimental physicist **Leonard Hofstadter** (Johnny Galecki) and theoretical physicist **Sheldon Cooper** (Jim Parsons), who share an apartment; their neighbour **Penny** (Kaley Cuoco), an aspiring actress; and their friends, aerospace engineer **Howard Wolowitz** (Simon Helberg) and astrophysicist **Raj Koothrappali** (Kunal Nayyar). Over time, neurobiologist **Amy Farrah Fowler** (Mayim Bialik) and microbiologist **Bernadette Rostenkowski** (Melissa Rauch) joined the core cast.
+
+The series was filmed in front of a live studio audience and produced by *Chuck Lorre Productions* in association with *Warner Bros. Television*.
+
+---
+
+## Show Logo
+
+```{r logo, fig.align='center', out.width='60%', fig.cap="The Big Bang Theory — CBS"}
+if (!file.exists("bbt_logo.png")) {
+  download.file(
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/The_Big_Bang_Theory_%28Chuck_Lorre_Productions%29_official_logo.svg/3840px-The_Big_Bang_Theory_%28Chuck_Lorre_Productions%29_official_logo.svg.png",
+    destfile = "bbt_logo.png", mode = "wb"
+  )
+}
+knitr::include_graphics("bbt_logo.png")
+```
+
+
+---
+
+## Viewership Data
+
+```{r data}
+bbт <- data.frame(
+  Season = 1:12,
+  Episodes = c(17, 23, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24),
+  Viewers_M = c(8.31, 10.03, 14.22, 13.21, 15.82, 18.68, 19.96, 19.05, 20.36, 18.99, 18.63, 17.31),
+  Rating_1849 = c(3.3, NA, 5.3, 4.4, 5.5, 6.2, 6.2, 5.6, 5.8, 4.9, 4.4, 3.6),
+  Rank = c(68, 40, 12, 13, 8, 3, 2, 2, 2, 2, 1, 2),
+  Year_start = c(2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018)
+)
+```
+
+### Season Summary Table
+
+```{r table}
+display_table <- bbт %>%
+  select(Season, Episodes, Viewers_M, Rating_1849, Rank) %>%
+  rename(
+    `Avg. Viewers (M)` = Viewers_M,
+    `18–49 Rating` = Rating_1849,
+    `Season Rank` = Rank
+  )
+
+knitr::kable(
+  display_table,
+  align = c("c", "c", "c", "c", "c"),
+  caption = "Viewership and ratings per season of *The Big Bang Theory* (source: Wikipedia)"
+)
+```
+
+### Key Statistics
+
+```{r stats}
+peak_season   <- bbт$Season[which.max(bbт$Viewers_M)]
+peak_viewers  <- max(bbт$Viewers_M)
+min_viewers   <- min(bbт$Viewers_M)
+min_season    <- bbт$Season[which.min(bbт$Viewers_M)]
+avg_viewers   <- round(mean(bbт$Viewers_M), 2)
+total_growth  <- round(bbт$Viewers_M[12] - bbт$Viewers_M[1], 2)
+s1_to_s3      <- round(bbт$Viewers_M[3] - bbт$Viewers_M[1], 2)
+```
+
+| Statistic | Value |
+|:---|:---|
+| Peak average viewership | **`r peak_viewers`M** (Season `r peak_season`) |
+| Lowest average viewership | **`r min_viewers`M** (Season `r min_season`) |
+| Series average viewership | **`r avg_viewers`M** |
+| Seasons ranked #1 or #2 | **8 out of 12** |
+
+---
+
+## Viewership Over Time
+
+```{r viewership-plot, fig.width=9, fig.height=5, fig.cap="Average US viewership per season (in millions)"}
+ggplot(bbт, aes(x = Season, y = Viewers_M)) +
+  geom_area(fill = "#4e79a7", alpha = 0.25) +
+  geom_line(colour = "#4e79a7", linewidth = 1.2) +
+  geom_point(colour = "#4e79a7", size = 3.5, shape = 21,
+             fill = "white", stroke = 1.5) +
+  geom_text(aes(label = paste0(Viewers_M, "M")),
+            vjust = -1, size = 3, colour = "grey30") +
+  scale_x_continuous(breaks = 1:12, labels = paste0("S", 1:12)) +
+  scale_y_continuous(limits = c(0, 25),
+                     labels = label_number(suffix = "M")) +
+  labs(
+    title    = "The Big Bang Theory — Average US Viewership per Season",
+    subtitle = "CBS, 2007–2019",
+    x        = "Season",
+    y        = "Avg. Viewers (millions)",
+    caption  = "Source: Wikipedia"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title    = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(colour = "grey50"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## Season-to-Season Change in Viewership
+
+```{r delta-plot, fig.width=9, fig.height=5, fig.cap="Season-to-season change in average viewership (millions)"}
+bbт_delta <- bbт %>%
+  mutate(
+    Delta = Viewers_M - lag(Viewers_M),
+    Direction = ifelse(Delta >= 0, "Increase", "Decrease")
+  ) %>%
+  filter(!is.na(Delta))
+
+ggplot(bbт_delta, aes(x = Season, y = Delta, fill = Direction)) +
+  geom_col(width = 0.6, colour = "white") +
+  geom_hline(yintercept = 0, linewidth = 0.6, colour = "grey40") +
+  geom_text(aes(label = sprintf("%+.2fM", Delta),
+                vjust = ifelse(Delta >= 0, -0.5, 1.3)),
+            size = 3, colour = "grey20") +
+  scale_x_continuous(breaks = 2:12,
+                     labels = paste0("S", 1:11, "→S", 2:12)) +
+  scale_y_continuous(labels = label_number(suffix = "M", style_positive = "plus")) +
+  scale_fill_manual(values = c("Increase" = "#59a14f", "Decrease" = "#e15759")) +
+  labs(
+    title    = "Season-to-Season Change in Average US Viewership",
+    subtitle = "The Big Bang Theory, CBS 2007–2019",
+    x        = NULL,
+    y        = "Change in Avg. Viewers (millions)",
+    fill     = NULL,
+    caption  = "Source: Wikipedia"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title      = element_text(face = "bold", size = 14),
+    plot.subtitle   = element_text(colour = "grey50"),
+    panel.grid.minor = element_blank(),
+    axis.text.x     = element_text(angle = 35, hjust = 1),
+    legend.position = "top"
+  )
+```
+
+---
+
+## Discussion
+
+*The Big Bang Theory* started modestly Season 1 averaged just **`r bbт$Viewers_M[1]`M** viewers and ranked **68th** overall. The show's trajectory changed dramatically from Season 2 onward.
+
+The biggest single-season jump came between **Seasons 2 and 3**, when viewership rose by **`r s1_to_s3 - round(bbт$Viewers_M[2] - bbт$Viewers_M[1], 2)`M** — coinciding with CBS moving the show to a new time slot and the series gaining wider syndication on TBS. By **Season 6**, viewership had climbed to **`r bbт$Viewers_M[6]`M**, an increase of **`r round(bbт$Viewers_M[6] - bbт$Viewers_M[1], 2)`M** compared to Season 1.
+
+The show peaked in **Season 9** at **`r peak_viewers`M** average viewers, the only season to crack the 20M mark. Seasons 6 through 11 all ranked within the **top 3** programmes on US television — and Season 11 reached **#1**, a remarkable achievement for a sitcom in the streaming era.
+
+The final two seasons saw a gradual decline: viewership fell by **`r round(bbт$Viewers_M[11] - bbт$Viewers_M[12], 2)`M** between Seasons 11 and 12, and by **`r round(peak_viewers - bbт$Viewers_M[12], 2)`M** from the peak (Season 9) to the finale season. This is consistent with many long-running broadcast comedies, where audience fatigue and the rise of streaming alternatives erode linear TV numbers in the final years.
+
+Overall, *The Big Bang Theory* grew its audience by **`r round(bbт$Viewers_M[7] - bbт$Viewers_M[1], 2)`M** between Season 1 and its strongest mid-run period (Season 7), cementing it as one of the most-watched scripted comedies of the 2010s.
+
+---
+
+*Data sourced from [Wikipedia — The Big Bang Theory](https://en.wikipedia.org/wiki/The_Big_Bang_Theory).*
